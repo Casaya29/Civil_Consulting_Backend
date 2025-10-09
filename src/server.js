@@ -1,5 +1,5 @@
 import express from "express";
-import nodemailer from "nodemailer";
+import { Resend } from "resend";
 import cors from "cors";
 import dotenv from "dotenv";
 
@@ -9,35 +9,30 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// Inicializa Resend con tu API key
+const resend = new Resend(process.env.RESEND_API_KEY);
+
 // Ruta para recibir datos del formulario
 app.post("/send", async (req, res) => {
   const { nombre, correo, mensaje } = req.body;
 
-
   try {
-    // Configura tu cuenta de correo
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.EMAIL_USER, // tu correo
-        pass: process.env.EMAIL_PASS, // contraseña de aplicación
-      },
-    });
-
-    // Envía el correo
-    await transporter.sendMail({
-      from: correo,
-      to: process.env.EMAIL_USER, // a tu correo
+    // Envía el correo usando Resend
+    await resend.emails.send({
+      from: "Civil Consulting <no-reply@kmcdv.info>", // remitente 
+      to: "ingenieria@kmcdv.com", // Correo  de la empresa
       subject: `Nuevo mensaje de ${nombre}`,
-      text: mensaje,
-      html: `<p><b>Nombre:</b> ${nombre}</p>
-             <p><b>Email:</b> ${correo}</p>
-             <p><b>Mensaje:</b> ${mensaje}</p>`,
+      html: `
+        <h2>Nuevo mensaje del formulario</h2>
+        <p><b>Nombre:</b> ${nombre}</p>
+        <p><b>Correo:</b> ${correo}</p>
+        <p><b>Mensaje:</b> ${mensaje}</p>
+      `,
     });
 
     res.status(200).send("✅ Mensaje enviado correctamente");
   } catch (err) {
-    console.error(err);
+    console.error("❌ Error al enviar mensaje:", err);
     res.status(500).send("❌ Error al enviar mensaje");
   }
 });
