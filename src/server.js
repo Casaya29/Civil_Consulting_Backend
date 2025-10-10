@@ -20,7 +20,7 @@ app.post("/send", async (req, res) => {
     // Envía el correo usando Resend
     await resend.emails.send({
       from: "Civil Consulting <no-reply@kmcdv.info>", // remitente 
-      to: "samuelcasaya17@gmail.com", // Correo  de la empresa
+      to: "ingenieria@kmcdv.com", // Correo  de la empresa
       subject: `Nuevo mensaje de ${nombre}`,
       html: `
         <h2>Nuevo mensaje del formulario</h2>
